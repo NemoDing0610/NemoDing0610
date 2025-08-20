@@ -7,10 +7,9 @@ from email.mime.multipart import MIMEMultipart
 from email_config import SENDER_EMAIL, RECEIVER_EMAIL, EMAIL_PASSWORD, SMTP_SERVER, SMTP_PORT  # <-- Add this import
 
 
-# URL of the website to scrape
 URL = "https://www.quiverquant.com/congresstrading/"
 
-# Function to fetch and parse the webpage
+# Get the web page HTML, for now its quiverquant.com/congresstrading 
 def get_html(url):
     try:
         response = requests.get(url, headers={'User-Agent': 'Mozilla/5.0'})
@@ -20,7 +19,6 @@ def get_html(url):
         print(f"Error fetching the URL: {e}")
         return None
 
-# Function to extract trade data
 def extract_trade_data(html):
     if not html:
         return []
@@ -28,13 +26,13 @@ def extract_trade_data(html):
     soup = BeautifulSoup(html, 'html.parser')
     trades = []
 
-    # Find the table with the recent trades
+    # Table with recent trades
     table = soup.find('table', class_='table-congress')
     if not table:
         print("Could not find the trades table.")
         return []
 
-    # Find all rows in the table body
+    # All rows in the table body
     rows = table.find('tbody').find_all('tr')
 
     for row in rows:
@@ -58,19 +56,17 @@ def extract_trade_data(html):
 
     return trades
 
-# Function to send email notification
+# Notify meee
 def send_email(trades):
-    # Use imported credentials
+
     sender_email = SENDER_EMAIL
     receiver_email = RECEIVER_EMAIL
     password = EMAIL_PASSWORD
     smtp_server = SMTP_SERVER
     smtp_port = SMTP_PORT
 
-    # Create the email content
     subject = "Daily Congressional Stock Trades Report"
 
-    # Start of the HTML body
     body_html = """
     <html>
       <head></head>
@@ -88,30 +84,28 @@ def send_email(trades):
           </tr>
     """
 
-    # Add a row for each trade
+    # Row for trades
     for trade in trades:
         body_html += "<tr>" + "".join([f"<td>{item}</td>" for item in trade]) + "</tr>"
 
-    # End of the HTML body
     body_html += """
         </table>
       </body>
     </html>
     """
 
-    # Create a multipart message and set headers
     message = MIMEMultipart()
     message["From"] = sender_email
     message["To"] = receiver_email
     message["Subject"] = subject
 
-    # Add HTML body to email
+    # Add HTML body
     message.attach(MIMEText(body_html, "html"))
 
     try:
         # Connect to the SMTP server
         server = smtplib.SMTP(smtp_server, smtp_port)
-        server.starttls()  # Secure the connection
+        server.starttls() 
         server.login(sender_email, password)
         text = message.as_string()
         server.sendmail(sender_email, receiver_email, text)
@@ -122,29 +116,21 @@ def send_email(trades):
         if 'server' in locals() and server:
             server.quit()
 
-# Main function
 def main():
     html = get_html(URL)
     trades = extract_trade_data(html)
 
     if trades:
-        # Save to a CSV file
+        # Save to my CSV file
         with open('congress_trades.csv', 'w', newline='', encoding='utf-8') as f:
             writer = csv.writer(f)
             writer.writerow(['Ticker', 'Stock Name', 'Transaction', 'Amount', 'Politician', 'Filed Date', 'Traded Date'])
             writer.writerows(trades)
         print("Data successfully scraped and saved to congress_trades.csv")
 
-        # --- Send Email Notification ---
-        # NOTE: The following line is commented out by default to prevent errors.
-        # To enable email notifications, you must first configure your credentials
-        # in the `send_email` function above.
-        #
         send_email(trades)
-
         print("\nEmail notification is ready to be configured.")
         print("Please edit 'scraper.py' to add your email credentials and uncomment the 'send_email' line in the 'main' function.")
-
     else:
         print("No trades found or an error occurred.")
 
