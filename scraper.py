@@ -4,6 +4,8 @@ import csv
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
+from email_config import SENDER_EMAIL, RECEIVER_EMAIL, EMAIL_PASSWORD, SMTP_SERVER, SMTP_PORT  # <-- Add this import
+
 
 # URL of the website to scrape
 URL = "https://www.quiverquant.com/congresstrading/"
@@ -58,14 +60,12 @@ def extract_trade_data(html):
 
 # Function to send email notification
 def send_email(trades):
-    # --- Email Configuration ---
-    # IMPORTANT: Replace the placeholder values below with your actual email credentials.
-    # For services like Gmail, you may need to generate an 'App Password'.
-    sender_email = "your_email@example.com"
-    receiver_email = "recipient_email@example.com"
-    password = "your_app_password"
-    smtp_server = "smtp.example.com"  # e.g., 'smtp.gmail.com' for Gmail
-    smtp_port = 587  # Standard port for TLS
+    # Use imported credentials
+    sender_email = SENDER_EMAIL
+    receiver_email = RECEIVER_EMAIL
+    password = EMAIL_PASSWORD
+    smtp_server = SMTP_SERVER
+    smtp_port = SMTP_PORT
 
     # Create the email content
     subject = "Daily Congressional Stock Trades Report"
@@ -140,7 +140,7 @@ def main():
         # To enable email notifications, you must first configure your credentials
         # in the `send_email` function above.
         #
-        # send_email(trades)
+        send_email(trades)
 
         print("\nEmail notification is ready to be configured.")
         print("Please edit 'scraper.py' to add your email credentials and uncomment the 'send_email' line in the 'main' function.")
