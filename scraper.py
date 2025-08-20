@@ -127,10 +127,9 @@ def main():
             writer.writerow(['Ticker', 'Stock Name', 'Transaction', 'Amount', 'Politician', 'Filed Date', 'Traded Date'])
             writer.writerows(trades)
         print("Data successfully scraped and saved to congress_trades.csv")
+        
 
         send_email(trades)
-        print("\nEmail notification is ready to be configured.")
-        print("Please edit 'scraper.py' to add your email credentials and uncomment the 'send_email' line in the 'main' function.")
     else:
         print("No trades found or an error occurred.")
 

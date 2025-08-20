@@ -1,1 +1,4 @@
-Data successfully scraped and saved to congress_trades.csv
+Data successfully scraped and saved to congress_trades.csvTraceback (most recent call last):
+  File "/home/s5606276/TradingTracker/scraper.py", line 7, in <module>
+    from email_config import SENDER_EMAIL, RECEIVER_EMAIL, EMAIL_PASSWORD, SMTP_SERVER, SMTP_PORT  # <-- Add this import
+ModuleNotFoundError: No module named 'email_config'
