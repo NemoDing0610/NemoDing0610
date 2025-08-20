@@ -1,0 +1,4 @@
+Data successfully scraped and saved to congress_trades.csv
+
+Email notification is ready to be configured.
+Please edit 'scraper.py' to add your email credentials and uncomment the 'send_email' line in the 'main' function.
